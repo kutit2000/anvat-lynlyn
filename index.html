@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ĂN VẶT LYN LYN </title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 font-sans overflow-hidden text-slate-900">
+
+    <div class="flex flex-col h-screen no-print">
+        <header class="bg-slate-900 text-white p-3 flex justify-between items-center px-6 shadow-2xl z-50">
+            <div class="flex items-center gap-8">
+                <h1 class="text-xl font-black tracking-tighter text-orange-500 italic">ANVAT<span class="text-white">LYNLYN</span></h1>
+                <nav class="flex bg-slate-800 p-1 rounded-2xl">
+                    <button onclick="switchView('pos')" id="nav-pos" class="nav-btn active">🛒 BÁN HÀNG</button>
+                    <button onclick="switchView('admin')" id="nav-admin" class="nav-btn">📊 QUẢN TRỊ</button>
+                </nav>
+            </div>
+            <div id="clock" class="text-sm font-mono text-slate-400 italic">00:00:00</div>
+        </header>
+
+        <div id="view-pos" class="flex flex-1 overflow-hidden">
+            <main class="w-7/12 flex flex-col border-r border-slate-200">
+                <div class="p-4 bg-white shadow-sm flex gap-2 overflow-x-auto custom-scrollbar" id="category-tabs"></div>
+                <div class="flex-1 p-4 overflow-y-auto bg-slate-50 custom-scrollbar">
+                    <div class="grid grid-cols-3 lg:grid-cols-4 gap-4" id="menu-container"></div>
+                </div>
+            </main>
+
+            <aside class="w-5/12 bg-white flex flex-col shadow-2xl">
+                <div class="flex items-center bg-slate-100 p-2 gap-2 overflow-x-auto border-b" id="order-tabs-container"></div>
+                <div class="flex-1 flex flex-col overflow-hidden">
+                    <div class="p-4 flex justify-between items-center border-b">
+                        <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest italic">Chi tiết đơn hàng</span>
+                        <div id="order-status-tag"></div>
+                    </div>
+                    <div class="flex-1 overflow-y-auto p-4 space-y-2 custom-scrollbar" id="cart-items"></div>
+
+                    <div class="p-4 bg-slate-50 border-t space-y-3">
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" oninput="updateOrderInfo()" id="cust-name" placeholder="Tên khách / Bàn" class="pos-input">
+                            <input type="tel" oninput="updateOrderInfo()" id="cust-phone" placeholder="Số điện thoại" class="pos-input">
+                        </div>
+                        <input type="text" oninput="updateOrderInfo()" id="cust-address" placeholder="Địa chỉ / Ghi chú" class="pos-input w-full">
+                    </div>
+
+                    <div class="p-6 border-t bg-white">
+                        <div class="flex justify-between items-end mb-4">
+                            <span class="text-slate-400 font-bold text-xs uppercase italic">Tổng cộng</span>
+                            <span id="total-price" class="text-4xl font-black text-indigo-600 tracking-tighter">0đ</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="sendToKitchen()" class="py-4 bg-orange-100 text-orange-600 rounded-2xl font-black text-sm">👨‍🍳 BÁO BẾP</button>
+                            <button onclick="printDraft()" class="py-4 bg-slate-100 text-slate-600 rounded-2xl font-black text-sm">📄 TẠM TÍNH</button>
+                            <button onclick="checkout()" class="col-span-2 py-5 bg-indigo-600 text-white rounded-[24px] font-black text-xl shadow-xl hover:bg-indigo-700 active:scale-95 transition-all">💰 THANH TOÁN</button>
+                        </div>
+                        <button onclick="deleteCurrentOrder()" class="w-full mt-4 text-red-400 text-[10px] font-bold uppercase hover:text-red-600 italic">Hủy toàn bộ đơn</button>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <div id="view-admin" class="hidden flex-1 flex overflow-hidden bg-slate-50">
+            <aside class="w-64 bg-slate-900 text-white flex flex-col p-4 shadow-xl">
+                <nav class="flex flex-col gap-2 mt-4 italic">
+                    <button onclick="switchAdminTab('dashboard')" class="admin-nav active" id="adm-nav-dashboard">📊 Thống kê</button>
+                    <button onclick="switchAdminTab('menu')" class="admin-nav" id="adm-nav-menu">🍴 Thực đơn</button>
+                    <button onclick="switchAdminTab('categories')" class="admin-nav" id="adm-nav-categories">📁 Loại món</button>
+                    <button onclick="switchAdminTab('history')" class="admin-nav" id="adm-nav-history">📜 Nhật ký bán</button>
+                </nav>
+            </aside>
+
+            <main class="flex-1 overflow-y-auto p-8 custom-scrollbar">
+                <div id="adm-dashboard" class="adm-tab">
+                    <h2 class="text-3xl font-black mb-8 italic">Tổng quan doanh thu</h2>
+                    <div class="grid grid-cols-3 gap-6">
+                        <div class="bg-indigo-600 p-8 rounded-[40px] text-white shadow-xl shadow-indigo-100">
+                            <p class="text-xs font-bold opacity-70 uppercase tracking-widest">Doanh thu hôm nay</p>
+                            <p id="stat-revenue" class="text-4xl font-black mt-2">0đ</p>
+                        </div>
+                        <div class="bg-white p-8 rounded-[40px] border border-slate-200">
+                            <p class="text-slate-400 text-xs font-bold uppercase tracking-widest italic">Số hóa đơn</p>
+                            <p id="stat-count" class="text-4xl font-black mt-2">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="adm-menu" class="adm-tab hidden">
+                    <div class="flex justify-between items-center mb-8">
+                        <h2 class="text-3xl font-black italic">Quản lý món ăn</h2>
+                        <button onclick="openProductModal()" class="bg-indigo-600 text-white px-8 py-4 rounded-2xl font-black">+ THÊM MÓN</button>
+                    </div>
+                    <div id="admin-product-list" class="grid grid-cols-1 divide-y bg-white rounded-3xl border shadow-sm"></div>
+                </div>
+
+                <div id="adm-categories" class="adm-tab hidden">
+                    <div class="flex justify-between items-center mb-8 italic">
+                        <h2 class="text-3xl font-black">Danh mục hàng</h2>
+                        <button onclick="addCategory()" class="bg-indigo-600 text-white px-8 py-4 rounded-2xl font-black">+ THÊM LOẠI</button>
+                    </div>
+                    <div id="category-list-admin" class="grid grid-cols-2 gap-4"></div>
+                </div>
+
+                <div id="adm-history" class="adm-tab hidden">
+                    <div class="flex justify-between items-center mb-8 italic">
+                        <h2 class="text-3xl font-black">Lịch sử giao dịch</h2>
+                        <button onclick="exportHistory()" class="text-indigo-600 font-bold border-2 border-indigo-600 px-6 py-2 rounded-xl hover:bg-indigo-50">📥 Xuất file Excel (CSV)</button>
+                    </div>
+                    <div id="history-list" class="space-y-4 pb-10"></div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div id="modal-product" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-[100]">
+        <div class="bg-white p-10 rounded-[40px] w-[450px] shadow-2xl">
+            <input type="hidden" id="p-id-edit" value="">
+            <h2 id="modal-title" class="text-2xl font-black mb-8 italic text-indigo-600">Thêm món mới</h2>
+            <div class="space-y-4">
+                <input type="text" id="p-name" placeholder="Tên món" class="pos-input w-full">
+                <select id="p-cat" class="pos-input w-full"></select>
+                <input type="number" id="p-price" placeholder="Giá tiền" class="pos-input w-full">
+                <div class="flex gap-3 pt-6 italic">
+                    <button onclick="closeProductModal()" class="flex-1 py-4 bg-slate-100 rounded-2xl font-bold uppercase text-xs">Hủy</button>
+                    <button onclick="saveProduct()" class="flex-1 py-4 bg-indigo-600 text-white rounded-2xl font-bold uppercase text-xs shadow-lg">Lưu món</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-level" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-[110]">
+        <div class="bg-white p-8 rounded-[40px] w-[400px] shadow-2xl text-center">
+            <h2 class="text-xl font-black mb-2 italic">Chọn cấp độ cay</h2>
+            <p id="level-product-name" class="text-indigo-600 font-bold mb-6 uppercase text-sm italic"></p>
+            <div class="grid grid-cols-4 gap-3 mb-8" id="level-grid"></div>
+            <button onclick="closeLevelModal()" class="w-full py-4 bg-slate-100 rounded-2xl font-bold text-slate-400 uppercase text-xs">Hủy bỏ</button>
+        </div>
+    </div>
+
+    <div id="receipt-print" class="print-only"></div>
+    <script src="script.js"></script>
+</body>
+</html>
